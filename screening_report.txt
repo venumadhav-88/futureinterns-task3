@@ -1,0 +1,99 @@
+=================================================================
+  RECRUITIQ — ML RESUME SCREENING SYSTEM
+  By Future Interns · Machine Learning Task 3 (2026)
+=================================================================
+
+METHODOLOGY
+----------------------------------------
+1. Text Preprocessing   — NLTK stopword removal + lemmatization
+2. TF-IDF Vectorization — n-gram (1,2), max_features=5000
+3. Cosine Similarity    — sklearn pairwise (40% weight)
+4. Skill Extraction     — 100+ skill taxonomy, regex matching (35%)
+5. Experience Bonus     — regex year-of-experience parsing (15%)
+6. Education Bonus      — degree-level keyword scoring (10%)
+
+=================================================================
+  JOB ROLE : Senior Data Scientist
+  COMPANY  : TechVentures India
+=================================================================
+Rank  Name                   Score   Skill%  Skills Status
+------------------------------------------------------------
+1     Vikram Nair            51.1%    82.6%     25  ✅ SHORTLIST
+2     Arjun Sharma           40.4%    73.9%     32  🔍 REVIEW
+3     Sneha Patel            33.1%    43.5%     26  🔍 REVIEW
+4     Kiran Reddy            32.3%    43.5%     25  🔍 REVIEW
+5     Priya Mehta            26.3%    39.1%     20  ❌ PASS
+6     Rahul Verma            18.1%    21.7%      9  ❌ PASS
+7     Divya Krishnan         18.1%     8.7%      8  ❌ PASS
+8     Ananya Gupta           17.9%    30.4%     11  ❌ PASS
+
+  TOP CANDIDATE : Vikram Nair — 51.1% overall fit
+  SHORTLISTED   : 1 / 8 candidates
+  TOP SKILLS MISSING FOR #1:
+    · apache spark
+    · communication
+    · scikit-learn
+    · spark
+
+=================================================================
+  JOB ROLE : Machine Learning Engineer
+  COMPANY  : AI Innovations Ltd
+=================================================================
+Rank  Name                   Score   Skill%  Skills Status
+------------------------------------------------------------
+1     Kiran Reddy            50.4%    81.8%     25  ✅ SHORTLIST
+2     Vikram Nair            35.9%    50.0%     25  🔍 REVIEW
+3     Arjun Sharma           33.2%    59.1%     32  🔍 REVIEW
+4     Sneha Patel            30.3%    36.4%     26  🔍 REVIEW
+5     Priya Mehta            29.1%    45.5%     20  ❌ PASS
+6     Rahul Verma            15.5%    18.2%      9  ❌ PASS
+7     Divya Krishnan         15.5%     4.5%      8  ❌ PASS
+8     Ananya Gupta           15.2%    22.7%     11  ❌ PASS
+
+  TOP CANDIDATE : Kiran Reddy — 50.4% overall fit
+  SHORTLISTED   : 1 / 8 candidates
+  TOP SKILLS MISSING FOR #1:
+    · keras
+    · numpy
+    · pandas
+    · scala
+
+=================================================================
+  JOB ROLE : Senior Data Engineer
+  COMPANY  : DataFlow Corp
+=================================================================
+Rank  Name                   Score   Skill%  Skills Status
+------------------------------------------------------------
+1     Sneha Patel            59.8%   100.0%     26  ✅ SHORTLIST
+2     Arjun Sharma           32.8%    62.5%     32  🔍 REVIEW
+3     Vikram Nair            28.9%    31.2%     25  ❌ PASS
+4     Kiran Reddy            23.7%    25.0%     25  ❌ PASS
+5     Divya Krishnan         18.9%    12.5%      8  ❌ PASS
+6     Priya Mehta            15.2%    12.5%     20  ❌ PASS
+7     Rahul Verma            12.8%    12.5%      9  ❌ PASS
+8     Ananya Gupta           12.4%    18.8%     11  ❌ PASS
+
+  TOP CANDIDATE : Sneha Patel — 59.8% overall fit
+  SHORTLISTED   : 1 / 8 candidates
+  TOP SKILLS MISSING FOR #1:
+
+=================================================================
+  JOB ROLE : NLP Research Engineer
+  COMPANY  : LanguageAI Labs
+=================================================================
+Rank  Name                   Score   Skill%  Skills Status
+------------------------------------------------------------
+1     Vikram Nair            55.3%    86.7%     25  ✅ SHORTLIST
+2     Arjun Sharma           32.6%    60.0%     32  🔍 REVIEW
+3     Kiran Reddy            24.1%    26.7%     25  ❌ PASS
+4     Sneha Patel            18.2%     6.7%     26  ❌ PASS
+5     Divya Krishnan         16.7%     6.7%      8  ❌ PASS
+6     Priya Mehta            16.3%    13.3%     20  ❌ PASS
+7     Ananya Gupta           12.9%    20.0%     11  ❌ PASS
+8     Rahul Verma            10.5%     6.7%      9  ❌ PASS
+
+  TOP CANDIDATE : Vikram Nair — 55.3% overall fit
+  SHORTLISTED   : 1 / 8 candidates
+  TOP SKILLS MISSING FOR #1:
+    · mistral
+    · roberta

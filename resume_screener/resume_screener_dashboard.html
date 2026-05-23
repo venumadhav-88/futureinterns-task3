@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecruitIQ — ML Resume Screening System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0f1219;
+    --bg3: #151a24;
+    --card: #111520;
+    --card2: #161c2a;
+    --border: #1e2638;
+    --border2: #283045;
+    --accent: #5b8cff;
+    --accent2: #7c5bff;
+    --accent3: #5bffe0;
+    --green: #22d46a;
+    --red: #ff5b7a;
+    --yellow: #ffcc5b;
+    --text: #e8edf7;
+    --text2: #8a94b0;
+    --text3: #555f7a;
+    --rank1: #ffd700;
+    --rank2: #c0c0c0;
+    --rank3: #cd7f32;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* BG grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* Glow blobs */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(91,140,255,0.06) 0%, transparent 70%);
+    top: -200px; left: -100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow2 {
+    position: fixed;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(91,255,224,0.04) 0%, transparent 70%);
+    bottom: -200px; right: -100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    padding: 28px 40px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--accent3); }
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--accent3);
+    border: 1px solid rgba(91,255,224,0.3);
+    padding: 4px 10px; border-radius: 20px;
+    background: rgba(91,255,224,0.05);
+    letter-spacing: 1px;
+  }
+  .header-meta {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .stat-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text2);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px;
+  }
+  .stat-pill strong { color: var(--text); }
+
+  /* MAIN LAYOUT */
+  .main { position: relative; z-index: 5; max-width: 1400px; margin: 0 auto; padding: 32px 32px; }
+
+  /* JOB SELECTOR */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--text3); text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .job-tabs {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .job-tab {
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: var(--card);
+    font-size: 13px; font-weight: 600;
+    color: var(--text2);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .job-tab:hover { border-color: var(--accent); color: var(--text); }
+  .job-tab.active {
+    background: linear-gradient(135deg, rgba(91,140,255,0.15), rgba(124,91,255,0.1));
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .job-tab .company-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; color: var(--accent3);
+    background: rgba(91,255,224,0.08);
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  /* SUMMARY CARDS */
+  .summary-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 28px;
+  }
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .summary-card:hover { border-color: var(--border2); }
+  .summary-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0.6;
+  }
+  .summary-card .s-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .summary-card .s-value {
+    font-size: 32px; font-weight: 800;
+    line-height: 1;
+  }
+  .summary-card .s-sub {
+    font-size: 11px; color: var(--text3);
+    margin-top: 4px; font-family: 'DM Mono', monospace;
+  }
+  .s-green { color: var(--green); }
+  .s-blue { color: var(--accent); }
+  .s-yellow { color: var(--yellow); }
+  .s-teal { color: var(--accent3); }
+
+  /* TWO-COL LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+
+  /* RANKINGS TABLE */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .panel-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+  }
+
+  .rank-table { width: 100%; border-collapse: collapse; }
+  .rank-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    color: var(--text3); text-transform: uppercase;
+    text-align: left;
+    padding: 10px 18px; border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+  .rank-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(30,38,56,0.5);
+    vertical-align: middle;
+  }
+  .rank-table tr:last-child td { border-bottom: none; }
+  .rank-table tr { transition: background 0.15s; cursor: pointer; }
+  .rank-table tr:hover td { background: rgba(91,140,255,0.04); }
+  .rank-table tr.selected td { background: rgba(91,140,255,0.07); }
+
+  .rank-num {
+    font-weight: 800; font-size: 15px;
+    font-family: 'DM Mono', monospace;
+    width: 30px;
+  }
+  .r1 { color: var(--rank1); }
+  .r2 { color: var(--rank2); }
+  .r3 { color: var(--rank3); }
+  .r-other { color: var(--text3); }
+
+  .candidate-name {
+    font-weight: 700; font-size: 14px;
+    display: block;
+  }
+  .candidate-email {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .score-bar-wrap {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .score-bar-bg {
+    flex: 1; height: 6px; background: var(--bg3);
+    border-radius: 3px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.6s ease;
+  }
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    min-width: 38px; text-align: right;
+  }
+
+  .skill-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .status-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    padding: 3px 8px; border-radius: 5px;
+    font-weight: 600;
+  }
+  .status-shortlist {
+    background: rgba(34,212,106,0.1);
+    color: var(--green);
+    border: 1px solid rgba(34,212,106,0.2);
+  }
+  .status-review {
+    background: rgba(255,204,91,0.1);
+    color: var(--yellow);
+    border: 1px solid rgba(255,204,91,0.2);
+  }
+  .status-reject {
+    background: rgba(255,91,122,0.08);
+    color: var(--red);
+    border: 1px solid rgba(255,91,122,0.15);
+  }
+
+  /* RIGHT PANEL - Candidate Detail */
+  .detail-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .detail-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .detail-name {
+    font-size: 18px; font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .detail-role-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--accent);
+    background: rgba(91,140,255,0.1);
+    border: 1px solid rgba(91,140,255,0.2);
+    padding: 3px 8px; border-radius: 5px;
+    display: inline-block;
+  }
+  .detail-email {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text3);
+    margin-top: 6px;
+  }
+
+  .score-breakdown { margin-top: 16px; }
+  .score-item {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .score-item-label {
+    font-size: 11px; color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    min-width: 110px;
+  }
+  .score-item-bar {
+    flex: 1; height: 5px; background: var(--bg3);
+    border-radius: 3px; margin: 0 10px; overflow: hidden;
+  }
+  .score-item-fill {
+    height: 100%; border-radius: 3px;
+    transition: width 0.5s;
+  }
+  .fill-blue { background: var(--accent); }
+  .fill-teal { background: var(--accent3); }
+  .fill-yellow { background: var(--yellow); }
+  .fill-green { background: var(--green); }
+
+  .score-item-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; min-width: 36px; text-align: right;
+    color: var(--text2);
+  }
+
+  .skills-section { margin-top: 16px; }
+  .skills-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .skill-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 3px 8px; border-radius: 5px;
+  }
+  .skill-matched {
+    background: rgba(34,212,106,0.08);
+    color: var(--green);
+    border: 1px solid rgba(34,212,106,0.15);
+  }
+  .skill-missing {
+    background: rgba(255,91,122,0.06);
+    color: var(--red);
+    border: 1px solid rgba(255,91,122,0.12);
+    position: relative;
+  }
+  .skill-missing::before { content: '✗ '; opacity: 0.7; }
+  .skill-extra {
+    background: rgba(91,140,255,0.07);
+    color: var(--accent);
+    border: 1px solid rgba(91,140,255,0.15);
+  }
+
+  /* Bottom: Skill freq chart */
+  .bottom-row { margin-top: 20px; }
+  .skill-freq-chart { padding: 20px; }
+  .skill-freq-chart canvas { width: 100% !important; }
+
+  .freq-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .freq-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text2);
+    width: 100px; text-align: right;
+  }
+  .freq-bar-bg {
+    flex: 1; height: 18px; background: var(--bg3);
+    border-radius: 4px; overflow: hidden;
+  }
+  .freq-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 6px;
+    transition: width 0.5s;
+  }
+  .freq-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; color: white; font-weight: 600;
+  }
+
+  /* How it works explainer */
+  .explain-section {
+    margin-top: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .explain-title {
+    font-size: 16px; font-weight: 700; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .explain-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+  }
+  .explain-step {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--accent3);
+    letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .step-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .step-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+  .step-weight {
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--accent);
+    background: rgba(91,140,255,0.08);
+    padding: 3px 8px; border-radius: 5px;
+    display: inline-block;
+  }
+
+  .big-score {
+    font-size: 48px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin: 12px 0;
+  }
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+    letter-spacing: 1px;
+  }
+
+  .placeholder-msg {
+    color: var(--text3); font-size: 13px;
+    text-align: center; padding: 40px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  @media (max-width: 1100px) {
+    .two-col { grid-template-columns: 1fr; }
+    .explain-grid { grid-template-columns: repeat(2,1fr); }
+    .summary-row { grid-template-columns: repeat(2,1fr); }
+  }
+  @media (max-width: 600px) {
+    header { padding: 16px; flex-wrap: wrap; gap: 10px; }
+    .main { padding: 16px; }
+    .summary-row { grid-template-columns: 1fr 1fr; }
+    .explain-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="glow2"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎯</div>
+    <div class="logo-text">Recruit<span>IQ</span></div>
+  </div>
+  <div class="header-badge">ML-POWERED</div>
+  <div class="header-meta">
+    <div class="stat-pill"><strong>8</strong> Candidates</div>
+    <div class="stat-pill"><strong>4</strong> Job Roles</div>
+    <div class="stat-pill">TF-IDF · NLP · Cosine Similarity</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- JOB TABS -->
+  <div class="section-label">SELECT JOB ROLE</div>
+  <div class="job-tabs" id="jobTabs"></div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-row" id="summaryRow"></div>
+
+  <!-- TWO-COL: Rankings + Detail -->
+  <div class="two-col">
+    <!-- Rankings -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="dot"></div>
+          Candidate Rankings
+        </div>
+        <div class="panel-sub">Click a candidate for details →</div>
+      </div>
+      <div id="rankingsBody"></div>
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-card">
+        <div class="placeholder-msg">
+          ← Select a candidate<br>to view their profile
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Frequency Chart -->
+  <div class="bottom-row">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="dot" style="background:var(--accent3)"></div>
+          Top Skills Across All Candidates
+        </div>
+        <div class="panel-sub" id="freqSub">Frequency in candidate pool</div>
+      </div>
+      <div class="skill-freq-chart" id="freqChart"></div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="explain-section">
+    <div class="explain-title">⚙️ How the ML Scoring Works</div>
+    <div class="explain-grid">
+      <div class="explain-step">
+        <div class="step-num">STEP 01</div>
+        <div class="step-title">Text Preprocessing</div>
+        <div class="step-desc">Resume text is cleaned, lowercased, stop words removed, and tokens lemmatized using NLTK for consistent NLP input.</div>
+        <div class="step-weight">NLTK · Lemmatizer</div>
+      </div>
+      <div class="explain-step">
+        <div class="step-num">STEP 02</div>
+        <div class="step-title">TF-IDF Vectorization</div>
+        <div class="step-desc">Both the resume and job description are converted to TF-IDF vectors with bigrams (n-gram: 1-2), capturing term importance.</div>
+        <div class="step-weight">Weight: 40%</div>
+      </div>
+      <div class="explain-step">
+        <div class="step-num">STEP 03</div>
+        <div class="step-title">Skill Extraction</div>
+        <div class="step-desc">A curated taxonomy of 100+ ML/DS skills is matched against resume text using whole-word regex patterns across 10 categories.</div>
+        <div class="step-weight">Weight: 35%</div>
+      </div>
+      <div class="explain-step">
+        <div class="step-num">STEP 04</div>
+        <div class="step-title">Composite Ranking</div>
+        <div class="step-desc">Final score = 40% Cosine Similarity + 35% Skill Overlap + 15% Experience Bonus + 10% Education Bonus.</div>
+        <div class="step-weight">scikit-learn · spaCy</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {"data_scientist":{"job_title":"Senior Data Scientist","company":"TechVentures India","candidates":[{"id":"R005","name":"Vikram Nair","email":"vikram.nair@email.com","composite_score":51.1,"tfidf_similarity":14.2,"skill_match_pct":82.6,"experience_score":60.0,"education_score":75.0,"matched_skills":["aws","azure","bert","docker","gcp","gpt","hugging face","kubernetes","mlflow","nltk","numpy","pandas","python","pytorch","spacy","sql","t5","tensorflow","transformers"],"missing_skills":["apache spark","communication","scikit-learn","spark"],"all_resume_skills":["python","java","c","sql","tensorflow","pytorch","jax","spacy","nltk","hugging face","transformers","gensim","bert","gpt","t5","llama","pandas","numpy","aws","gcp","azure","docker","kubernetes","mlflow","weights & biases"],"total_skills_found":25,"jd_skills_matched":19,"jd_skills_missing":4,"rank":1},{"id":"R001","name":"Arjun Sharma","email":"arjun.sharma@email.com","composite_score":40.4,"tfidf_similarity":17.5,"skill_match_pct":73.9,"experience_score":0.0,"education_score":75.0,"matched_skills":["apache spark","aws","bert","docker","gcp","hugging face","kubernetes","mlflow","nltk","python","pytorch","scikit-learn","spacy","spark","sql","tensorflow","transformers"],"missing_skills":["azure","communication","gpt","numpy","pandas","t5"],"all_resume_skills":["python","r","scala","sql","tensorflow","pytorch","keras","scikit-learn","xgboost","spacy","nltk","hugging face","transformers","bert","matplotlib","seaborn","tableau","power bi","apache spark","spark","hadoop","kafka","aws","gcp","sagemaker","vertex ai","s3","ec2","bigquery","docker","kubernetes","mlflow"],"total_skills_found":32,"jd_skills_matched":17,"jd_skills_missing":6,"rank":2},{"id":"R004","name":"Sneha Patel","email":"sneha.patel@email.com","composite_score":33.1,"tfidf_similarity":7.2,"skill_match_pct":43.5,"experience_score":50.0,"education_score":75.0,"matched_skills":["apache spark","aws","docker","gcp","numpy","pandas","python","scikit-learn","spark","sql"],"missing_skills":["azure","bert","communication","gpt","hugging face","kubernetes","mlflow","nltk","pytorch","spacy","t5","tensorflow","transformers"],"all_resume_skills":["python","java","scala","sql","scikit-learn","pandas","numpy","apache spark","spark","hadoop","kafka","hive","hbase","aws","gcp","bigquery","redshift","databricks","docker","airflow","terraform","postgresql","mysql","mongodb","cassandra","redis"],"total_skills_found":26,"jd_skills_matched":10,"jd_skills_missing":13,"rank":3},{"id":"R007","name":"Kiran Reddy","email":"kiran.reddy@email.com","composite_score":32.3,"tfidf_similarity":8.9,"skill_match_pct":43.5,"experience_score":40.0,"education_score":75.0,"matched_skills":["aws","azure","docker","gcp","kubernetes","mlflow","python","pytorch","scikit-learn","tensorflow"],"missing_skills":["apache spark","bert","communication","gpt","hugging face","nltk","numpy","pandas","spacy","spark","sql","t5","transformers"],"all_resume_skills":["python","go","bash","tensorflow","pytorch","scikit-learn","aws","gcp","azure","sagemaker","vertex ai","azure ml","docker","kubernetes","mlflow","kubeflow","dvc","seldon","bentoml","feast","terraform","jenkins","github actions","prometheus","grafana"],"total_skills_found":25,"jd_skills_matched":10,"jd_skills_missing":13,"rank":4},{"id":"R002","name":"Priya Mehta","email":"priya.mehta@email.com","composite_score":26.3,"tfidf_similarity":7.8,"skill_match_pct":39.1,"experience_score":30.0,"education_score":50.0,"matched_skills":["aws","azure","communication","docker","numpy","pandas","python","scikit-learn","tensorflow"],"missing_skills":["apache spark","bert","gcp","gpt","hugging face","kubernetes","mlflow","nltk","pytorch","spacy","spark","sql","t5","transformers"],"all_resume_skills":["python","c","matlab","tensorflow","keras","scikit-learn","pandas","numpy","matplotlib","aws","azure","azure ml","s3","docker","opencv","yolo","object detection","image classification","cnn","communication"],"total_skills_found":20,"jd_skills_matched":9,"jd_skills_missing":14,"rank":5},{"id":"R003","name":"Rahul Verma","email":"rahul.verma@email.com","composite_score":18.1,"tfidf_similarity":7.4,"skill_match_pct":21.7,"experience_score":0.0,"education_score":75.0,"matched_skills":["numpy","pandas","python","scikit-learn","sql"],"missing_skills":["apache spark","aws","azure","bert","communication","docker","gcp","gpt","hugging face","kubernetes","mlflow","nltk","pytorch","spacy","spark","t5","tensorflow","transformers"],"all_resume_skills":["python","r","sql","scikit-learn","pandas","numpy","matplotlib","seaborn","excel"],"total_skills_found":9,"jd_skills_matched":5,"jd_skills_missing":18,"rank":6},{"id":"R006","name":"Divya Krishnan","email":"divya.krishnan@email.com","composite_score":18.1,"tfidf_similarity":4.0,"skill_match_pct":8.7,"experience_score":40.0,"education_score":75.0,"matched_skills":["python","sql"],"missing_skills":["apache spark","aws","azure","bert","communication","docker","gcp","gpt","hugging face","kubernetes","mlflow","nltk","numpy","pandas","pytorch","scikit-learn","spacy","spark","t5","tensorflow","transformers"],"all_resume_skills":["python","c","sql","tableau","power bi","looker","excel","problem solving"],"total_skills_found":8,"jd_skills_matched":2,"jd_skills_missing":21,"rank":7},{"id":"R008","name":"Ananya Gupta","email":"ananya.gupta@email.com","composite_score":17.9,"tfidf_similarity":5.7,"skill_match_pct":30.4,"experience_score":0.0,"education_score":50.0,"matched_skills":["nltk","numpy","pandas","python","scikit-learn","sql","tensorflow"],"missing_skills":["apache spark","aws","azure","bert","communication","docker","gcp","gpt","hugging face","kubernetes","mlflow","pytorch","spacy","spark","t5","transformers"],"all_resume_skills":["python","java","c","sql","tensorflow","scikit-learn","nltk","pandas","numpy","matplotlib","cnn"],"total_skills_found":11,"jd_skills_matched":7,"jd_skills_missing":16,"rank":8}],"report":{"job_title":"Senior Data Scientist","total_candidates":8,"shortlisted":1,"skill_frequency":{"python":8,"sql":6,"scikit-learn":6,"tensorflow":5,"pandas":5,"numpy":5,"aws":5,"docker":5,"c":4,"gcp":4,"matplotlib":4,"java":3,"pytorch":3,"nltk":3,"azure":3}}},"ml_engineer":{"job_title":"Machine Learning Engineer","company":"AI Innovations Ltd","candidates":[{"id":"R007","name":"Kiran Reddy","email":"kiran.reddy@email.com","composite_score":50.4,"tfidf_similarity":20.7,"skill_match_pct":81.8,"experience_score":40.0,"education_score":75.0,"matched_skills":["aws","azure","azure ml","docker","feast","gcp","go","grafana","kubeflow","kubernetes","mlflow","prometheus","python","pytorch","sagemaker","scikit-learn","tensorflow","vertex ai"],"missing_skills":["keras","numpy","pandas","scala"],"all_resume_skills":["python","go","bash","tensorflow","pytorch","scikit-learn","aws","gcp","azure","sagemaker","vertex ai","azure ml","docker","kubernetes","mlflow","kubeflow","dvc","seldon","bentoml","feast","terraform","jenkins","github actions","prometheus","grafana"],"total_skills_found":25,"jd_skills_matched":18,"jd_skills_missing":4,"rank":1},{"id":"R005","name":"Vikram Nair","email":"vikram.nair@email.com","composite_score":35.9,"tfidf_similarity":4.8,"skill_match_pct":50.0,"experience_score":60.0,"education_score":75.0,"matched_skills":["aws","azure","docker","gcp","kubernetes","mlflow","numpy","pandas","python","pytorch","tensorflow"],"missing_skills":["azure ml","feast","go","grafana","keras","kubeflow","prometheus","sagemaker","scala","scikit-learn","vertex ai"],"all_resume_skills":["python","java","c","sql","tensorflow","pytorch","jax","spacy","nltk","hugging face","transformers","gensim","bert","gpt","t5","llama","pandas","numpy","aws","gcp","azure","docker","kubernetes","mlflow","weights & biases"],"total_skills_found":25,"jd_skills_matched":11,"jd_skills_missing":11,"rank":2},{"id":"R001","name":"Arjun Sharma","email":"arjun.sharma@email.com","composite_score":33.2,"tfidf_similarity":12.5,"skill_match_pct":59.1,"experience_score":0.0,"education_score":75.0,"matched_skills":["aws","docker","gcp","keras","kubernetes","mlflow","python","pytorch","sagemaker","scala","scikit-learn","tensorflow","vertex ai"],"missing_skills":["azure","azure ml","feast","go","grafana","kubeflow","numpy","pandas","prometheus"],"all_resume_skills":["python","r","scala","sql","tensorflow","pytorch","keras","scikit-learn","xgboost","spacy","nltk","hugging face","transformers","bert","matplotlib","seaborn","tableau","power bi","apache spark","spark","hadoop","kafka","aws","gcp","sagemaker","vertex ai","s3","ec2","bigquery","docker","kubernetes","mlflow"],"total_skills_found":32,"jd_skills_matched":13,"jd_skills_missing":9,"rank":3},{"id":"R004","name":"Sneha Patel","email":"sneha.patel@email.com","composite_score":30.3,"tfidf_similarity":6.4,"skill_match_pct":36.4,"experience_score":50.0,"education_score":75.0,"matched_skills":["aws","docker","gcp","numpy","pandas","python","scala","scikit-learn"],"missing_skills":["azure","azure ml","feast","go","grafana","keras","kubeflow","kubernetes","mlflow","prometheus","pytorch","sagemaker","tensorflow","vertex ai"],"all_resume_skills":["python","java","scala","sql","scikit-learn","pandas","numpy","apache spark","spark","hadoop","kafka","hive","hbase","aws","gcp","bigquery","redshift","databricks","docker","airflow","terraform","postgresql","mysql","mongodb","cassandra","redis"],"total_skills_found":26,"jd_skills_matched":8,"jd_skills_missing":14,"rank":4},{"id":"R002","name":"Priya Mehta","email":"priya.mehta@email.com","composite_score":29.1,"tfidf_similarity":9.2,"skill_match_pct":45.5,"experience_score":30.0,"education_score":50.0,"matched_skills":["aws","azure","azure ml","docker","keras","numpy","pandas","python","scikit-learn","tensorflow"],"missing_skills":["feast","gcp","go","grafana","kubeflow","kubernetes","mlflow","prometheus","pytorch","sagemaker","scala","vertex ai"],"all_resume_skills":["python","c","matlab","tensorflow","keras","scikit-learn","pandas","numpy","matplotlib","aws","azure","azure ml","s3","docker","opencv","yolo","object detection","image classification","cnn","communication"],"total_skills_found":20,"jd_skills_matched":10,"jd_skills_missing":12,"rank":5},{"id":"R003","name":"Rahul Verma","email":"rahul.verma@email.com","composite_score":15.5,"tfidf_similarity":4.2,"skill_match_pct":18.2,"experience_score":0.0,"education_score":75.0,"matched_skills":["numpy","pandas","python","scikit-learn"],"missing_skills":["aws","azure","azure ml","docker","feast","gcp","go","grafana","keras","kubeflow","kubernetes","mlflow","prometheus","pytorch","sagemaker","scala","tensorflow","vertex ai"],"all_resume_skills":["python","r","sql","scikit-learn","pandas","numpy","matplotlib","seaborn","excel"],"total_skills_found":9,"jd_skills_matched":4,"jd_skills_missing":18,"rank":6},{"id":"R006","name":"Divya Krishnan","email":"divya.krishnan@email.com","composite_score":15.5,"tfidf_similarity":0.9,"skill_match_pct":4.5,"experience_score":40.0,"education_score":75.0,"matched_skills":["python"],"missing_skills":["aws","azure","azure ml","docker","feast","gcp","go","grafana","keras","kubeflow","kubernetes","mlflow","numpy","pandas","prometheus","pytorch","sagemaker","scala","scikit-learn","tensorflow","vertex ai"],"all_resume_skills":["python","c","sql","tableau","power bi","looker","excel","problem solving"],"total_skills_found":8,"jd_skills_matched":1,"jd_skills_missing":21,"rank":7},{"id":"R008","name":"Ananya Gupta","email":"ananya.gupta@email.com","composite_score":15.2,"tfidf_similarity":5.6,"skill_match_pct":22.7,"experience_score":0.0,"education_score":50.0,"matched_skills":["numpy","pandas","python","scikit-learn","tensorflow"],"missing_skills":["aws","azure","azure ml","docker","feast","gcp","go","grafana","keras","kubeflow","kubernetes","mlflow","prometheus","pytorch","sagemaker","scala","vertex ai"],"all_resume_skills":["python","java","c","sql","tensorflow","scikit-learn","nltk","pandas","numpy","matplotlib","cnn"],"total_skills_found":11,"jd_skills_matched":5,"jd_skills_missing":17,"rank":8}],"report":{"job_title":"Machine Learning Engineer","total_candidates":8,"shortlisted":1,"skill_frequency":{"python":8,"scikit-learn":6,"sql":6,"tensorflow":5,"aws":5,"docker":5,"pandas":5,"numpy":5,"gcp":4,"c":4,"matplotlib":4,"pytorch":3,"azure":3,"kubernetes":3,"mlflow":3}}},"data_engineer":{"job_title":"Senior Data Engineer","company":"DataFlow Corp","candidates":[{"id":"R004","name":"Sneha Patel","email":"sneha.patel@email.com","composite_score":59.8,"tfidf_similarity":24.4,"skill_match_pct":100.0,"experience_score":50.0,"education_score":75.0,"matched_skills":["airflow","apache spark","aws","bigquery","cassandra","gcp","hadoop","java","kafka","mongodb","python","redshift","scala","spark","sql","terraform"],"missing_skills":[],"all_resume_skills":["python","java","scala","sql","scikit-learn","pandas","numpy","apache spark","spark","hadoop","kafka","hive","hbase","aws","gcp","bigquery","redshift","databricks","docker","airflow","terraform","postgresql","mysql","mongodb","cassandra","redis"],"total_skills_found":26,"jd_skills_matched":16,"jd_skills_missing":0,"rank":1},{"id":"R001","name":"Arjun Sharma","email":"arjun.sharma@email.com","composite_score":32.8,"tfidf_similarity":8.7,"skill_match_pct":62.5,"experience_score":0.0,"education_score":75.0,"matched_skills":["apache spark","aws","bigquery","gcp","hadoop","kafka","python","scala","spark","sql"],"missing_skills":["airflow","cassandra","java","mongodb","redshift","terraform"],"all_resume_skills":["python","r","scala","sql","tensorflow","pytorch","keras","scikit-learn","xgboost","spacy","nltk","hugging face","transformers","bert","matplotlib","seaborn","tableau","power bi","apache spark","spark","hadoop","kafka","aws","gcp","sagemaker","vertex ai","s3","ec2","bigquery","docker","kubernetes","mlflow"],"total_skills_found":32,"jd_skills_matched":10,"jd_skills_missing":6,"rank":2},{"id":"R005","name":"Vikram Nair","email":"vikram.nair@email.com","composite_score":28.9,"tfidf_similarity":3.7,"skill_match_pct":31.2,"experience_score":60.0,"education_score":75.0,"matched_skills":["aws","gcp","java","python","sql"],"missing_skills":["airflow","apache spark","bigquery","cassandra","hadoop","kafka","mongodb","redshift","scala","spark","terraform"],"all_resume_skills":["python","java","c","sql","tensorflow","pytorch","jax","spacy","nltk","hugging face","transformers","gensim","bert","gpt","t5","llama","pandas","numpy","aws","gcp","azure","docker","kubernetes","mlflow","weights & biases"],"total_skills_found":25,"jd_skills_matched":5,"jd_skills_missing":11,"rank":3},{"id":"R007","name":"Kiran Reddy","email":"kiran.reddy@email.com","composite_score":23.7,"tfidf_similarity":3.6,"skill_match_pct":25.0,"experience_score":40.0,"education_score":75.0,"matched_skills":["aws","gcp","python","terraform"],"missing_skills":["airflow","apache spark","bigquery","cassandra","hadoop","java","kafka","mongodb","redshift","scala","spark","sql"],"all_resume_skills":["python","go","bash","tensorflow","pytorch","scikit-learn","aws","gcp","azure","sagemaker","vertex ai","azure ml","docker","kubernetes","mlflow","kubeflow","dvc","seldon","bentoml","feast","terraform","jenkins","github actions","prometheus","grafana"],"total_skills_found":25,"jd_skills_matched":4,"jd_skills_missing":12,"rank":4},{"id":"R006","name":"Divya Krishnan","email":"divya.krishnan@email.com","composite_score":18.9,"tfidf_similarity":2.4,"skill_match_pct":12.5,"experience_score":40.0,"education_score":75.0,"matched_skills":["python","sql"],"missing_skills":["airflow","apache spark","aws","bigquery","cassandra","gcp","hadoop","java","kafka","mongodb","redshift","scala","spark","terraform"],"all_resume_skills":["python","c","sql","tableau","power bi","looker","excel","problem solving"],"total_skills_found":8,"jd_skills_matched":2,"jd_skills_missing":14,"rank":5},{"id":"R002","name":"Priya Mehta","email":"priya.mehta@email.com","composite_score":15.2,"tfidf_similarity":3.3,"skill_match_pct":12.5,"experience_score":30.0,"education_score":50.0,"matched_skills":["aws","python"],"missing_skills":["airflow","apache spark","bigquery","cassandra","gcp","hadoop","java","kafka","mongodb","redshift","scala","spark","sql","terraform"],"all_resume_skills":["python","c","matlab","tensorflow","keras","scikit-learn","pandas","numpy","matplotlib","aws","azure","azure ml","s3","docker","opencv","yolo","object detection","image classification","cnn","communication"],"total_skills_found":20,"jd_skills_matched":2,"jd_skills_missing":14,"rank":6},{"id":"R003","name":"Rahul Verma","email":"rahul.verma@email.com","composite_score":12.8,"tfidf_similarity":2.2,"skill_match_pct":12.5,"experience_score":0.0,"education_score":75.0,"matched_skills":["python","sql"],"missing_skills":["airflow","apache spark","aws","bigquery","cassandra","gcp","hadoop","java","kafka","mongodb","redshift","scala","spark","terraform"],"all_resume_skills":["python","r","sql","scikit-learn","pandas","numpy","matplotlib","seaborn","excel"],"total_skills_found":9,"jd_skills_matched":2,"jd_skills_missing":14,"rank":7},{"id":"R008","name":"Ananya Gupta","email":"ananya.gupta@email.com","composite_score":12.4,"tfidf_similarity":2.1,"skill_match_pct":18.8,"experience_score":0.0,"education_score":50.0,"matched_skills":["java","python","sql"],"missing_skills":["airflow","apache spark","aws","bigquery","cassandra","gcp","hadoop","kafka","mongodb","redshift","scala","spark","terraform"],"all_resume_skills":["python","java","c","sql","tensorflow","scikit-learn","nltk","pandas","numpy","matplotlib","cnn"],"total_skills_found":11,"jd_skills_matched":3,"jd_skills_missing":13,"rank":8}],"report":{"job_title":"Senior Data Engineer","total_candidates":8,"shortlisted":1,"skill_frequency":{"python":8,"sql":6,"scikit-learn":6,"pandas":5,"numpy":5,"aws":5,"docker":5,"tensorflow":5,"gcp":4,"matplotlib":4,"c":4,"java":3,"pytorch":3,"nltk":3,"kubernetes":3}}},"nlp_engineer":{"job_title":"NLP Research Engineer","company":"LanguageAI Labs","candidates":[{"id":"R005","name":"Vikram Nair","email":"vikram.nair@email.com","composite_score":55.3,"tfidf_similarity":21.1,"skill_match_pct":86.7,"experience_score":60.0,"education_score":75.0,"matched_skills":["bert","gpt","hugging face","llama","mlflow","nltk","python","pytorch","spacy","t5","tensorflow","transformers","weights & biases"],"missing_skills":["mistral","roberta"],"all_resume_skills":["python","java","c","sql","tensorflow","pytorch","jax","spacy","nltk","hugging face","transformers","gensim","bert","gpt","t5","llama","pandas","numpy","aws","gcp","azure","docker","kubernetes","mlflow","weights & biases"],"total_skills_found":25,"jd_skills_matched":13,"jd_skills_missing":2,"rank":1},{"id":"R001","name":"Arjun Sharma","email":"arjun.sharma@email.com","composite_score":32.6,"tfidf_similarity":10.4,"skill_match_pct":60.0,"experience_score":0.0,"education_score":75.0,"matched_skills":["bert","hugging face","mlflow","nltk","python","pytorch","spacy","tensorflow","transformers"],"missing_skills":["gpt","llama","mistral","roberta","t5","weights & biases"],"all_resume_skills":["python","r","scala","sql","tensorflow","pytorch","keras","scikit-learn","xgboost","spacy","nltk","hugging face","transformers","bert","matplotlib","seaborn","tableau","power bi","apache spark","spark","hadoop","kafka","aws","gcp","sagemaker","vertex ai","s3","ec2","bigquery","docker","kubernetes","mlflow"],"total_skills_found":32,"jd_skills_matched":9,"jd_skills_missing":6,"rank":2},{"id":"R007","name":"Kiran Reddy","email":"kiran.reddy@email.com","composite_score":24.1,"tfidf_similarity":3.1,"skill_match_pct":26.7,"experience_score":40.0,"education_score":75.0,"matched_skills":["mlflow","python","pytorch","tensorflow"],"missing_skills":["bert","gpt","hugging face","llama","mistral","nltk","roberta","spacy","t5","transformers","weights & biases"],"all_resume_skills":["python","go","bash","tensorflow","pytorch","scikit-learn","aws","gcp","azure","sagemaker","vertex ai","azure ml","docker","kubernetes","mlflow","kubeflow","dvc","seldon","bentoml","feast","terraform","jenkins","github actions","prometheus","grafana"],"total_skills_found":25,"jd_skills_matched":4,"jd_skills_missing":11,"rank":3},{"id":"R004","name":"Sneha Patel","email":"sneha.patel@email.com","composite_score":18.2,"tfidf_similarity":2.2,"skill_match_pct":6.7,"experience_score":50.0,"education_score":75.0,"matched_skills":["python"],"missing_skills":["bert","gpt","hugging face","llama","mistral","mlflow","nltk","pytorch","roberta","spacy","t5","tensorflow","transformers","weights & biases"],"all_resume_skills":["python","java","scala","sql","scikit-learn","pandas","numpy","apache spark","spark","hadoop","kafka","hive","hbase","aws","gcp","bigquery","redshift","databricks","docker","airflow","terraform","postgresql","mysql","mongodb","cassandra","redis"],"total_skills_found":26,"jd_skills_matched":1,"jd_skills_missing":14,"rank":4},{"id":"R006","name":"Divya Krishnan","email":"divya.krishnan@email.com","composite_score":16.7,"tfidf_similarity":2.2,"skill_match_pct":6.7,"experience_score":40.0,"education_score":75.0,"matched_skills":["python"],"missing_skills":["bert","gpt","hugging face","llama","mistral","mlflow","nltk","pytorch","roberta","spacy","t5","tensorflow","transformers","weights & biases"],"all_resume_skills":["python","c","sql","tableau","power bi","looker","excel","problem solving"],"total_skills_found":8,"jd_skills_matched":1,"jd_skills_missing":14,"rank":5},{"id":"R002","name":"Priya Mehta","email":"priya.mehta@email.com","composite_score":16.3,"tfidf_similarity":5.3,"skill_match_pct":13.3,"experience_score":30.0,"education_score":50.0,"matched_skills":["python","tensorflow"],"missing_skills":["bert","gpt","hugging face","llama","mistral","mlflow","nltk","pytorch","roberta","spacy","t5","transformers","weights & biases"],"all_resume_skills":["python","c","matlab","tensorflow","keras","scikit-learn","pandas","numpy","matplotlib","aws","azure","azure ml","s3","docker","opencv","yolo","object detection","image classification","cnn","communication"],"total_skills_found":20,"jd_skills_matched":2,"jd_skills_missing":13,"rank":6},{"id":"R008","name":"Ananya Gupta","email":"ananya.gupta@email.com","composite_score":12.9,"tfidf_similarity":2.4,"skill_match_pct":20.0,"experience_score":0.0,"education_score":50.0,"matched_skills":["nltk","python","tensorflow"],"missing_skills":["bert","gpt","hugging face","llama","mistral","mlflow","pytorch","roberta","spacy","t5","transformers","weights & biases"],"all_resume_skills":["python","java","c","sql","tensorflow","scikit-learn","nltk","pandas","numpy","matplotlib","cnn"],"total_skills_found":11,"jd_skills_matched":3,"jd_skills_missing":12,"rank":7},{"id":"R003","name":"Rahul Verma","email":"rahul.verma@email.com","composite_score":10.5,"tfidf_similarity":1.8,"skill_match_pct":6.7,"experience_score":0.0,"education_score":75.0,"matched_skills":["python"],"missing_skills":["bert","gpt","hugging face","llama","mistral","mlflow","nltk","pytorch","roberta","spacy","t5","tensorflow","transformers","weights & biases"],"all_resume_skills":["python","r","sql","scikit-learn","pandas","numpy","matplotlib","seaborn","excel"],"total_skills_found":9,"jd_skills_matched":1,"jd_skills_missing":14,"rank":8}],"report":{"job_title":"NLP Research Engineer","total_candidates":8,"shortlisted":1,"skill_frequency":{"python":8,"sql":6,"scikit-learn":6,"tensorflow":5,"pandas":5,"numpy":5,"aws":5,"docker":5,"c":4,"gcp":4,"matplotlib":4,"java":3,"pytorch":3,"nltk":3,"azure":3}}}};
+
+let currentJob = 'data_scientist';
+let selectedIdx = null;
+
+const JOB_ICONS = {
+  data_scientist: '🧬',
+  ml_engineer: '⚙️',
+  data_engineer: '🔧',
+  nlp_engineer: '💬'
+};
+
+function getStatus(score) {
+  if (score >= 50) return ['SHORTLIST', 'status-shortlist'];
+  if (score >= 30) return ['REVIEW', 'status-review'];
+  return ['PASS', 'status-reject'];
+}
+
+function getRankClass(rank) {
+  if (rank === 1) return 'r1';
+  if (rank === 2) return 'r2';
+  if (rank === 3) return 'r3';
+  return 'r-other';
+}
+
+function cap(s) {
+  return s.replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function renderTabs() {
+  const cont = document.getElementById('jobTabs');
+  cont.innerHTML = '';
+  Object.entries(DATA).forEach(([key, val]) => {
+    const div = document.createElement('div');
+    div.className = 'job-tab' + (key === currentJob ? ' active' : '');
+    div.innerHTML = `${JOB_ICONS[key]} ${val.job_title} <span class="company-tag">${val.company}</span>`;
+    div.onclick = () => { currentJob = key; selectedIdx = null; renderAll(); };
+    cont.appendChild(div);
+  });
+}
+
+function renderSummary() {
+  const jd = DATA[currentJob];
+  const cands = jd.candidates;
+  const shortlisted = cands.filter(c => c.composite_score >= 50).length;
+  const review = cands.filter(c => c.composite_score >= 30 && c.composite_score < 50).length;
+  const avgScore = (cands.reduce((a,b)=>a+b.composite_score,0)/cands.length).toFixed(1);
+  const topScore = cands[0].composite_score;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-card">
+      <div class="s-label">Candidates Screened</div>
+      <div class="s-value s-blue">${cands.length}</div>
+      <div class="s-sub">total applicants</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-label">Shortlisted (≥50%)</div>
+      <div class="s-value s-green">${shortlisted}</div>
+      <div class="s-sub">ready for interview</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-label">Under Review (30–50%)</div>
+      <div class="s-value s-yellow">${review}</div>
+      <div class="s-sub">needs closer look</div>
+    </div>
+    <div class="summary-card">
+      <div class="s-label">Top Score</div>
+      <div class="s-value s-teal">${topScore}%</div>
+      <div class="s-sub">${cands[0].name}</div>
+    </div>
+  `;
+}
+
+function renderRankings() {
+  const jd = DATA[currentJob];
+  const rows = jd.candidates.map((c, i) => {
+    const [status, cls] = getStatus(c.composite_score);
+    const rankCls = getRankClass(c.rank);
+    return `
+    <tr class="${selectedIdx === i ? 'selected' : ''}" onclick="selectCandidate(${i})">
+      <td><span class="rank-num ${rankCls}">#${c.rank}</span></td>
+      <td>
+        <span class="candidate-name">${c.name}</span>
+        <span class="candidate-email">${c.email}</span>
+      </td>
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar-bg"><div class="score-bar-fill" style="width:${c.composite_score}%"></div></div>
+          <span class="score-val" style="color:${c.composite_score>=50?'var(--green)':c.composite_score>=30?'var(--yellow)':'var(--text2)'}">${c.composite_score}%</span>
+        </div>
+      </td>
+      <td><span class="skill-pct" style="color:${c.skill_match_pct>=70?'var(--green)':c.skill_match_pct>=40?'var(--yellow)':'var(--red)'}">${c.skill_match_pct}%</span></td>
+      <td><span class="skill-pct" style="color:var(--text2)">${c.total_skills_found}</span></td>
+      <td><span class="status-badge ${cls}">${status}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('rankingsBody').innerHTML = `
+    <table class="rank-table">
+      <thead><tr>
+        <th>RANK</th><th>CANDIDATE</th><th>OVERALL FIT</th><th>SKILL MATCH</th><th>SKILLS</th><th>STATUS</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function selectCandidate(idx) {
+  selectedIdx = idx;
+  renderRankings();
+  renderDetail();
+}
+
+function renderDetail() {
+  const panel = document.getElementById('detailPanel');
+  if (selectedIdx === null) {
+    panel.innerHTML = `<div class="detail-card"><div class="placeholder-msg">← Select a candidate<br>to view their profile</div></div>`;
+    return;
+  }
+  const c = DATA[currentJob].candidates[selectedIdx];
+  const [status, cls] = getStatus(c.composite_score);
+
+  // extra skills (on resume but not in JD requirements)
+  const jdMatched = new Set(c.matched_skills);
+  const extra = c.all_resume_skills.filter(s => !jdMatched.has(s)).slice(0, 10);
+
+  panel.innerHTML = `
+    <div class="detail-card">
+      <div class="role-badge-wrap">
+        <span class="detail-role-badge">#${c.rank} · ${status}</span>
+      </div>
+      <div class="big-score">${c.composite_score}%</div>
+      <div class="score-label">OVERALL FIT SCORE</div>
+      <div style="margin-top:10px">
+        <div class="detail-name">${c.name}</div>
+        <div class="detail-email">${c.email}</div>
+      </div>
+
+      <div class="score-breakdown">
+        <div class="section-label" style="margin-top:16px">SCORE BREAKDOWN</div>
+        ${[
+          ['Semantic (TF-IDF)', c.tfidf_similarity, 'fill-blue'],
+          ['Skill Match', c.skill_match_pct, 'fill-teal'],
+          ['Experience', c.experience_score, 'fill-yellow'],
+          ['Education', c.education_score, 'fill-green'],
+        ].map(([label, val, cls]) => `
+          <div class="score-item">
+            <span class="score-item-label">${label}</span>
+            <div class="score-item-bar"><div class="score-item-fill ${cls}" style="width:${Math.min(val,100)}%"></div></div>
+            <span class="score-item-val">${val}%</span>
+          </div>`).join('')}
+      </div>
+
+      <div class="skills-section">
+        <div class="skills-title">✅ Matched Skills (${c.jd_skills_matched})</div>
+        <div class="skill-tags">
+          ${c.matched_skills.map(s=>`<span class="skill-tag skill-matched">${s}</span>`).join('')}
+        </div>
+      </div>
+
+      ${c.missing_skills.length > 0 ? `
+      <div class="skills-section" style="margin-top:12px">
+        <div class="skills-title">❌ Missing Skills (${c.jd_skills_missing})</div>
+        <div class="skill-tags">
+          ${c.missing_skills.map(s=>`<span class="skill-tag skill-missing">${s}</span>`).join('')}
+        </div>
+      </div>` : `
+      <div class="skills-section" style="margin-top:12px">
+        <div class="skills-title" style="color:var(--green)">✅ ALL JD Skills Matched!</div>
+      </div>`}
+
+      ${extra.length > 0 ? `
+      <div class="skills-section" style="margin-top:12px">
+        <div class="skills-title">🔵 Bonus Skills</div>
+        <div class="skill-tags">
+          ${extra.map(s=>`<span class="skill-tag skill-extra">${s}</span>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function renderFreqChart() {
+  const jd = DATA[currentJob];
+  const freq = jd.report.skill_frequency;
+  const entries = Object.entries(freq).slice(0, 10);
+  const maxVal = entries[0][1];
+  const colors = ['var(--accent)','var(--accent2)','var(--accent3)','var(--green)','var(--yellow)'];
+
+  document.getElementById('freqChart').innerHTML = entries.map(([skill, count], i) => `
+    <div class="freq-row">
+      <span class="freq-label">${cap(skill)}</span>
+      <div class="freq-bar-bg">
+        <div class="freq-bar-fill" style="width:${(count/maxVal)*100}%;background:${colors[i%colors.length]}">
+          <span class="freq-count">${count}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderTabs();
+  renderSummary();
+  renderRankings();
+  renderDetail();
+  renderFreqChart();
+}
+
+renderAll();
+</script>
+</body>
+</html>
